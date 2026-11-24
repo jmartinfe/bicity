@@ -5,17 +5,19 @@ from datetime import datetime, UTC
 
 from bicity.db.base import Base
 from bicity.db.types import enum_column
-from bicity.models.dock import Dock
+from bicity.db.models.dock import Dock
 
 class BikeStatus(StrEnum):
     AVAILABLE = "available"
     IN_USE = "in_use"
     MAINTENANCE = "maintenance"
+    RETIRED = "retired"
 
 class Bike(Base):
     __tablename__ = 'bikes'
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    serial_number: Mapped[str] = mapped_column(unique=True, nullable=False)
     status: Mapped[BikeStatus] = mapped_column(
         enum_column(BikeStatus),
         default=BikeStatus.AVAILABLE
@@ -27,4 +29,4 @@ class Bike(Base):
 
     @property
     def is_retired(self) -> bool:
-        return self.retired_at is not None
+        return self.status == BikeStatus.RETIRED
