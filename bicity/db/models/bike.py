@@ -6,6 +6,7 @@ from datetime import datetime, UTC
 from bicity.db.base import Base
 from bicity.db.types import enum_column
 from bicity.db.models.dock import Dock
+from bicity.db.models.trip import Trip
 
 class BikeStatus(StrEnum):
     AVAILABLE = "available"
@@ -26,6 +27,7 @@ class Bike(Base):
     retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     dock: Mapped["Dock | None"] = relationship(back_populates="bike")
+    trip: Mapped[list["Trip"]] = relationship(back_populates="bike")
 
     @property
     def is_retired(self) -> bool:
